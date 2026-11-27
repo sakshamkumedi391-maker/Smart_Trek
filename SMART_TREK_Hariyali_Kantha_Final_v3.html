@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d32">
+<title>SMART TREK | Hariyali Kantha — Rudraprayag</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{
+  --forest:#123d32;
+  --leaf:#1e7656;
+  --mint:#e7f2eb;
+  --paper:#f4f7f2;
+  --ink:#18352c;
+  --muted:#5c6e65;
+  --line:#dce6de;
+  --amber:#f2b544;
+  --red:#b8322b;
+  --blue:#1d5fa7;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:68px}
+header{color:#fff;background:linear-gradient(125deg,#0c2c25,#1b6349);padding:18px 0 26px}
+.shell{width:min(1060px,100% - 26px);margin:auto}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:900;letter-spacing:2px;font-size:17px}
+.tag{font-size:11px;color:#d4e7dc;letter-spacing:1.5px;text-align:right}
+.hero{padding:24px 0 10px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#c6e0d0;font-weight:700}
+.hero h1{font-size:clamp(30px,6.5vw,50px);line-height:1.06;margin:10px 0}
+.hero p{color:#d9e9df;max-width:650px;line-height:1.6;margin:0;font-size:14.5px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{border:1px solid #ffffff45;background:#ffffff12;border-radius:30px;padding:7px 12px;font-size:12px}
+main{padding:14px 0 30px}
+.section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 22px #173e300d}
+.section h2{font-size:18.5px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{background:#fbfdfb;border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0;transition:transform .15s,border-color .15s}
+.tile.clickable{cursor:pointer}
+.tile.clickable:hover,.tile.active-card{border-color:var(--leaf);background:#f2faf5;transform:translateY(-1px)}
+.tile .ico{font-size:21px}
+.tile b{display:block;margin:5px 0 4px;font-size:13.5px}
+.tile small{color:var(--muted);font-size:12px;line-height:1.45;display:block}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;margin-top:6px;background:var(--mint);color:var(--forest)}
+.badge.warn{background:#fff0cf;color:#78520b}
+.badge.soon{background:#eef2f6;color:#4a5d6e}
+
+/* Map & Google-style Place Strip */
+.map-frame{position:relative;border-radius:16px;overflow:hidden;border:1px solid #c9dad0;box-shadow:0 8px 24px rgba(18,61,50,.08)}
+#map{height:410px;width:100%;z-index:1;background:#d8eadf}
+.filter-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#f8fbf9;color:var(--ink);border-radius:20px;padding:6px 11px;font-size:12px;font-weight:650;cursor:pointer;transition:all .15s}
+.chip.active{background:var(--forest);color:#fff;border-color:var(--forest)}
+
+.place-cards-strip{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 4px;margin-top:8px;scrollbar-width:thin}
+.place-card{flex:0 0 215px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;cursor:pointer;transition:all .15s;box-shadow:0 3px 10px rgba(0,0,0,.04)}
+.place-card:hover,.place-card.active-pin{border-color:var(--leaf);background:#f1faf4;transform:translateY(-2px)}
+.place-card .pc-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--leaf);margin-bottom:4px}
+.place-card b{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+.place-card small{display:block;font-size:11.5px;color:var(--muted);line-height:1.4}
+
+/* Custom Clean Map Pill Markers */
+.trek-pin{background:#fff;color:#18352c;border:2px solid #1e7656;border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.22);display:inline-flex;align-items:center;gap:4px}
+.trek-pin.night-pin{border-color:#d97706;background:#fffbeb;color:#78350f}
+.trek-pin.water-pin{border-color:#1d5fa7;background:#eff6ff;color:#1e3a8a}
+.trek-pin.temple-pin{border-color:#b8322b;background:#fef2f2;color:#7f1d1d}
+
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.btn{border:0;border-radius:11px;padding:11px 13px;background:var(--mint);color:var(--forest);font-weight:750;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,transform .1s}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:var(--leaf);color:#fff}
+.btn.danger{background:var(--red);color:#fff}
+.btn.gold{background:#fff0cf;color:#78520b}
+.btn.blue{background:#e7f0fb;color:var(--blue)}
+
+/* SOS Category Buttons — सामान्य अवस्था में neutral, क्लिक होने पर ही RED */
+.sos-choice{background:#f3f7f4;color:var(--ink);border:1.5px solid #cfdcd3;justify-content:flex-start;text-align:left}
+.sos-choice:hover{border-color:#9bb3a4;background:#eaf2ec}
+.sos-choice.selected-sos{background:var(--red) !important;color:#fff !important;border-color:var(--red) !important;box-shadow:0 4px 14px rgba(184,50,43,.32)}
+
+.notice{background:#fff8e8;border:1px solid #f4dfb0;color:#72531a;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.55}
+.status{white-space:pre-wrap;background:#f1f6f2;border:1px solid var(--line);padding:11px;border-radius:12px;font-size:12.5px;line-height:1.55;min-height:40px}
+
+label{font-size:12.5px;font-weight:700;display:block;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d5e1d8;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+
+.stop{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.stop:last-child{border:0}
+.dot{width:11px;height:11px;background:var(--leaf);border-radius:50%;margin:5px 2px;flex:none}
+.dot.night{background:#d97706}
+.stop b{font-size:13.5px}
+.stop small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.45}
+
+.card-detail-box{margin-top:12px;background:#f4faf6;border:1px solid #cbe3d4;border-radius:13px;padding:14px;display:none}
+.card-detail-box.show{display:block}
+.card-detail-box h3{margin:0 0 6px;font-size:15.5px;color:var(--forest)}
+.card-detail-box p,.card-detail-box ul{margin:0 0 8px;font-size:13px;line-height:1.6}
+.card-detail-box ul{padding-left:18px}
+
+.fac-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.fac-table th,.fac-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.fac-table th{background:#f3f8f4;color:var(--forest);font-weight:750}
+
+nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px;backdrop-filter:blur(12px);z-index:900}
+nav.bottom a{font-size:11.5px;color:var(--forest);text-decoration:none;font-weight:750;padding:2px 6px}
+footer{text-align:center;color:var(--muted);font-size:11.5px;padding:18px 12px}
+
+.pulse-gps{width:16px;height:16px;background:#1a73e8;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 6px rgba(26,115,232,.28)}
+@media(min-width:720px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #map{height:460px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="shell">
+    <div class="nav">
+      <div class="logo">SMART TREK</div>
+      <div class="tag">RUDRAPRAYAG • UTTARAKHAND</div>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">HARIYALI KANTHA TREK & SAFETY SYSTEM</div>
+      <h1>Explore.<br>Navigate. Stay Safe.</h1>
+      <p>जसोली (Jasoli) से जय माँ हरियाली कांठा मंदिर (Hariyali Kantha) तक ट्रेकिंग मार्ग, लाइव GPS नेविगेशन, नाइट स्टे पड़ाव, सुविधाएँ, कम्युनिटी रिपोर्ट और Telegram SOS अलर्ट सिस्टम।</p>
+      <div class="pills">
+        <span class="pill">📍 Live GPS Tracking</span>
+        <span class="pill">⛰️ Terrain & Satellite Map</span>
+        <span class="pill">🆘 Telegram SOS Alert</span>
+        <span class="pill">📸 Community Report</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- 1. ROUTE OVERVIEW -->
+  <section class="section" id="overview">
+    <h2>1. Route Overview (रूट विवरण)</h2>
+    <p class="sub">जसोली (Jasoli), रुद्रप्रयाग → जय माँ हरियाली कांठा मंदिर • यात्रा विवरणों के अनुसार दूरी लगभग 8–10 km है (अंतिम सटीक दूरी सत्यापित GPX/GPS रिकॉर्डिंग से तय होगी)।</p>
+    <div class="grid three">
+      <div class="tile"><span class="ico">🥾</span><b>~8–10 KM*</b><small>अनुमानित ट्रेक दूरी (GPX से सत्यापन बाकी)</small></div>
+      <div class="tile"><span class="ico">📍</span><b>जसोली (Jasoli)</b><small>शुरुआती गाँव • मंदिर परिसर धर्मशालाएँ</small></div>
+      <div class="tile"><span class="ico">🛕</span><b>हरियाली कांठा</b><small>मुख्य गंतव्य मंदिर क्षेत्र</small></div>
+    </div>
+  </section>
+
+  <!-- 2. REAL TREKKING MAP & LIVE GPS (GOOGLE TERRAIN / HYBRID STYLE) -->
+  <section class="section" id="mapsection">
+    <h2>2. Real Trekking Map & Live GPS Tracking</h2>
+    <p class="sub">पहाड़ी हरियाली (Terrain), हाईवे नंबर (NH-7 / 107) और आसपास के प्रमुख शहरों (श्रीनगर, पौड़ी, रुद्रप्रयाग, गोपेश्वर, जोशीमठ) सहित इंटरैक्टिव मैप। ऊपर दाईं ओर से आप <b>Terrain</b>, <b>Satellite Hybrid</b> या <b>Clean Street</b> व्यू बदल सकते हैं।</p>
+
+    <div class="filter-bar" id="mapFilters">
+      <button class="chip active" onclick="filterMarkers('all', this)">सभी स्थान (All)</button>
+      <button class="chip" onclick="filterMarkers('route', this)">गाँव व पड़ाव</button>
+      <button class="chip" onclick="filterMarkers('stay', this)">🏡 Night Stay पड़ाव</button>
+      <button class="chip" onclick="filterMarkers('water', this)">💧 पानी (Water)</button>
+      <button class="chip" onclick="filterMarkers('medical', this)">🩺 Medical / Parking</button>
+    </div>
+
+    <div class="map-frame">
+      <div id="map" role="application" aria-label="Hariyali Kantha Interactive Terrain Map"></div>
+    </div>
+
+    <!-- Google-Style Horizontal Place Cards Strip -->
+    <div class="place-cards-strip" id="placeCardsStrip"></div>
+
+    <div class="btnrow">
+      <button class="btn primary" onclick="startMyLocation()">◎ Start Live GPS</button>
+      <button class="btn" onclick="stopMyLocation()">⏹ Stop GPS</button>
+      <button class="btn blue" onclick="centerOnMe()">🎯 मेरी लोकेशन पर जाएं</button>
+      <button class="btn" onclick="fitAllRoute()">🗺️ पूरा रूट देखें</button>
+      <button class="btn gold" onclick="viewRegionalContext()">🏔️ श्रीनगर–रुद्रप्रयाग–गोपेश्वर व्यू</button>
+    </div>
+
+    <div id="mapstatus" class="status" style="margin-top:10px">Terrain मैप लोड हो चुका है। किसी भी पड़ाव कार्ड पर क्लिक करें या "Start Live GPS" दबाकर अपनी लाइव लोकेशन देखें।</div>
+
+    <div class="notice" style="margin-top:10px">
+      <b>नोट (GPX / Trail Line):</b> असली पैदल रास्ते की सटीक लाइन (Polyline) तभी दिखेगी जब आप रिकॉर्ड किया हुआ GPX/GPS डेटा जोड़ेंगे। अभी किसी भी काल्पनिक या गलत रास्ते को मैप पर नहीं खींचा गया है।
+    </div>
+  </section>
+
+  <!-- 3. ROUTE STOPS & NIGHT STAY HALTS -->
+  <section class="section" id="stops">
+    <h2>3. Route Stops & Night Stay पड़ाव (यात्रा मार्ग के प्रमुख पड़ाव)</h2>
+    <p class="sub">जसोली से हरियाली कांठा यात्रा मार्ग के प्रमुख पड़ाव और रात्रि विश्राम स्थल:</p>
+    <div class="stop"><span class="dot night"></span><div><b>1. जसोली (Jasoli) — शुरुआती गाँव व धर्मशाला विश्राम</b><small>GPS: 30.263671, 79.063806 • ट्रेक का शुरुआती गाँव। यहाँ मंदिर परिसर में धर्मशालाओं की जानकारी मिलती है।</small></div></div>
+    <div class="stop"><span class="dot"></span><div><b>2. कोदिमा (Kodima) — यात्रा का पहला पड़ाव</b><small>GPS: 30.238300, 79.044300 • यात्रा का पहला प्रमुख पड़ाव। यहाँ डोली का अल्प विश्राम होता है।</small></div></div>
+    <div class="stop"><span class="dot night"></span><div><b>3. बांसो (Banso / Baanso) — रात्रि का प्रमुख पड़ाव (Night Stay)</b><small>रात्रि का प्रमुख पड़ाव। यात्रा विवरण के अनुसार यहाँ लगभग रात 10:00 बजे से 2:00 बजे तक विश्राम रहता है। (सटीक GPS पिन फील्ड सत्यापन से अपडेट होगा)</small></div></div>
+    <div class="stop"><span class="dot"></span><div><b>4. पंचरंग्या पानी (Panchrangya Paani) — प्राकृतिक जल स्रोत व पड़ाव</b><small>प्राकृतिक पानी का स्रोत और महत्वपूर्ण विश्राम पड़ाव। (सटीक GPS पिन सत्यापन जारी)</small></div></div>
+    <div class="stop"><span class="dot"></span><div><b>5. कनखल्या (Kankhalya) — अंतिम प्रमुख पड़ाव</b><small>हरियाली कांठा मंदिर पहुँचने से पहले का अंतिम प्रमुख पड़ाव। (सटीक GPS पिन सत्यापन जारी)</small></div></div>
+    <div class="stop"><span class="dot"></span><div><b>6. जय माँ हरियाली कांठा मंदिर — मुख्य गंतव्य (Destination)</b><small>GPS: 30.330000, 79.006800 (संदर्भ पिन) • मुख्य मंदिर व शीर्ष क्षेत्र।</small></div></div>
+  </section>
+
+  <!-- 4. EXPLORE & SAFETY INFORMATION (9 CARDS) -->
+  <section class="section" id="info">
+    <h2>4. Explore & Safety Information (9 आवश्यक कार्ड)</h2>
+    <p class="sub">किसी भी कार्ड पर क्लिक करें — उसकी पूरी जानकारी नीचे खुलेगी और संबंधित स्थान मैप पर भी देखे जा सकेंगे।</p>
+
+    <div class="grid">
+      <div class="tile clickable" onclick="showCardDetail('forest', this)">
+        <span class="ico">🌲</span>
+        <b>Forest Department</b>
+        <small>रुद्रप्रयाग वन प्रभाग, रेंज कार्यालय व संपर्क विवरण</small>
+        <span class="badge">विवरण देखें</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('wildlife', this)">
+        <span class="ico">🐾</span>
+        <b>Wildlife Information</b>
+        <small>काला भालू, गुलदार, काकड़, घुरल व मोनाल की जानकारी</small>
+        <span class="badge">वन्यजीव सूची</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('stay', this)">
+        <span class="ico">🏡</span>
+        <b>Night Stay</b>
+        <small>जसोली धर्मशाला, कोदिमा, बांसो (रात 10–2 बजे) व कनखल्या पड़ाव</small>
+        <span class="badge">पड़ाव सूची</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('water', this)">
+        <span class="ico">💧</span>
+        <b>Water & Facilities</b>
+        <small>पानी, Night Stay से मीटर में दूरी, मेडिकल, पार्किंग व शौचालय</small>
+        <span class="badge">विस्तृत सूची</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('weather', this)">
+        <span class="ico">🌦️</span>
+        <b>Weather</b>
+        <small>तापमान, मौसम स्थिति और ऊँचाई पर सावधानियाँ</small>
+        <span class="badge">Live / Ref</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('team', this)">
+        <span class="ico">👥</span>
+        <b>Team Location</b>
+        <small>टीम के सदस्यों की लोकेशन शेयरिंग</small>
+        <span class="badge soon">Phase-2 (Future)</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('offline', this)">
+        <span class="ico">🗺️</span>
+        <b>Offline Maps</b>
+        <small>बिना इंटरनेट के मैप और GPS नेविगेशन</small>
+        <span class="badge soon">Phase-2 (Future)</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('restricted', this)">
+        <span class="ico">🚧</span>
+        <b>Restricted Areas</b>
+        <small>प्रतिबंधित और संवेदनशील वन क्षेत्र</small>
+        <span class="badge warn">दिशानिर्देश</span>
+      </div>
+      <div class="tile clickable" onclick="showCardDetail('alerts', this)">
+        <span class="ico">📣</span>
+        <b>Department Alerts</b>
+        <small>विभागीय सूचनाएँ, मौसम व मार्ग अलर्ट</small>
+        <span class="badge">अपडेट देखें</span>
+      </div>
+    </div>
+
+    <div id="cardDetailBox" class="card-detail-box">
+      <h3 id="cdTitle"></h3>
+      <div id="cdBody"></div>
+    </div>
+  </section>
+
+  <!-- 5. WATER & FACILITIES SPECIAL SECTION -->
+  <section class="section" id="facilities">
+    <h2>5. Water & Facilities (पानी, Night Stay से दूरी, मेडिकल व पार्किंग)</h2>
+    <p class="sub">प्रत्येक सुविधा की स्थिति, Night Stay से अनुमानित दूरी (मीटर में) और GPS लोकेशन। जिस सुविधा का पिन उपलब्ध है, उसे सीधे मैप पर देखा जा सकता है।</p>
+
+    <div style="overflow-x:auto">
+      <table class="fac-table">
+        <thead>
+          <tr>
+            <th>सुविधा (Facility)</th>
+            <th>स्थान व विवरण</th>
+            <th>Night Stay से दूरी</th>
+            <th>GPS / Map</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>💧 पानी (Water Point)</b></td>
+            <td>1) जसोली मंदिर व गाँव जल स्रोत<br>2) पंचरंग्या पानी (प्राकृतिक जल स्रोत व मुख्य पड़ाव)</td>
+            <td>जसोली धर्मशाला से ~50–150 मीटर; ऊपरी मार्ग पर पंचरंग्या पानी मुख्य स्रोत</td>
+            <td><button class="chip" onclick="focusLocation(30.263850, 79.063950, 'जसोली जल स्रोत (Jasoli Water)')">📍 मैप देखें</button></td>
+          </tr>
+          <tr>
+            <td><b>🏡 Night Stay पड़ाव</b></td>
+            <td>• <b>जसोली:</b> मंदिर परिसर धर्मशालाएँ<br>• <b>कोदिमा:</b> पहला पड़ाव (डोली अल्प विश्राम)<br>• <b>बांसो:</b> प्रमुख रात्रि पड़ाव (रात 10–2 बजे विश्राम)<br>• <b>कनखल्या:</b> मंदिर से पहले अंतिम पड़ाव</td>
+            <td>आधार विश्राम बिंदु (0 मीटर — Base Stay)</td>
+            <td><button class="chip" onclick="focusLocation(30.263671, 79.063806, 'जसोली मंदिर परिसर धर्मशाला (Night Stay)')">📍 मैप देखें</button></td>
+          </tr>
+          <tr>
+            <td><b>🩺 मेडिकल सुविधा (Medical)</b></td>
+            <td>प्राथमिक उपचार व नज़दीकी स्वास्थ्य केंद्र (जसोली रोडहेड / अगस्त्यमुनि / रुद्रप्रयाग मार्ग)</td>
+            <td>जसोली Night Stay से ~200–400 मीटर सड़क मार्ग पर (आपातकाल में 108 सेवा)</td>
+            <td><button class="chip" onclick="focusLocation(30.264200, 79.064500, 'जसोली रोडहेड / मेडिकल पहुँच')">📍 मैप देखें</button></td>
+          </tr>
+          <tr>
+            <td><b>🅿️ पार्किंग (Parking)</b></td>
+            <td>जसोली Roadhead क्षेत्र (सड़क किनारे निर्धारित सुरक्षित वाहन पार्किंग)</td>
+            <td>जसोली धर्मशाला / Night Stay से ~150–300 मीटर पैदल दूरी पर</td>
+            <td><button class="chip" onclick="focusLocation(30.264200, 79.064500, 'जसोली पार्किंग (Parking)')">📍 मैप देखें</button></td>
+          </tr>
+          <tr>
+            <td><b>🚻 शौचालय (Toilet)</b></td>
+            <td>जसोली मंदिर परिसर व धर्मशाला क्षेत्र में उपलब्ध (ऊपरी जंगल मार्ग पर सीमित)</td>
+            <td>Night Stay परिसर के भीतर (~20–50 मीटर)</td>
+            <td><button class="chip" onclick="focusLocation(30.263671, 79.063806, 'जसोली मंदिर परिसर सुविधाएँ')">📍 मैप देखें</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. SOS EMERGENCY SYSTEM (TELEGRAM BOT CONNECTED) -->
+  <section class="section" id="safety">
+    <h2>6. SOS Emergency System (Telegram Alert)</h2>
+    <p class="sub">आपात स्थिति में नीचे से समस्या का बटन चुनें — जिस बटन को आप दबाएंगे वही <b>लाल (Active)</b> होगा और आपकी <b>GPS Location</b>, <b>Date & Time</b> तथा विवरण सीधे Admin के Telegram पर भेज देगा।</p>
+
+    <div class="grid" id="sosButtonsGrid">
+      <button type="button" class="btn sos-choice" onclick="triggerSOS('🩺 Medical Assistance (चिकित्सा सहायता)', this)">🩺 Medical Assistance</button>
+      <button type="button" class="btn sos-choice" onclick="triggerSOS('🧭 Lost / Route Help (रास्ता भटक गए)', this)">🧭 Lost / Route Help</button>
+      <button type="button" class="btn sos-choice" onclick="triggerSOS('🐾 Wildlife Sighting (जंगली जानवर खतरा)', this)">🐾 Wildlife Sighting</button>
+      <button type="button" class="btn sos-choice" onclick="triggerSOS('🔥 Forest Fire Alert (जंगल में आग)', this)">🔥 Report Forest Fire</button>
+      <button type="button" class="btn sos-choice" onclick="triggerSOS('🌧️ Bad Weather (खराब मौसम)', this)">🌧️ Bad Weather</button>
+      <button type="button" class="btn sos-choice" onclick="triggerSOS('👥 Team Member Separated (साथी बिछड़ गया)', this)">👥 Team Separated</button>
+    </div>
+
+    <label for="sosName">आपका नाम / फोन नंबर (वैकल्पिक — संपर्क के लिए)</label>
+    <input type="text" id="sosName" placeholder="उदाहरण: राहुल नेगी - 98XXXXXXXX">
+
+    <label for="sosdetails">अतिरिक्त विवरण (कितने लोग हैं? चोट या आसपास की पहचान?)</label>
+    <textarea id="sosdetails" placeholder="उदाहरण: हम 3 लोग बांसो पड़ाव से ऊपर हैं, एक साथी के पैर में मोच आ गई है..."></textarea>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" onclick="resendSelectedSOS()">📤 Send / Update SOS on Telegram</button>
+      <button class="btn" type="button" onclick="copyReport()">📋 Copy Report</button>
+      <button class="btn" type="button" onclick="openSOSMap()">🗺️ Open GPS in Map ↗</button>
+    </div>
+
+    <div id="sosstatus" class="status" role="status" aria-live="polite" style="margin-top:12px">SOS तैयार है। ऊपर किसी भी समस्या का बटन दबाने पर वह लाल होगा और GPS लोकेशन के साथ Telegram पर अलर्ट भेजा जाएगा।</div>
+
+    <div class="notice" style="margin-top:10px">
+      <b>महत्वपूर्ण सुरक्षा सूचना:</b> यदि पहाड़ में मोबाइल इंटरनेट बिल्कुल बंद हो, तो Telegram संदेश नहीं जा पाएगा। ऐसी स्थिति में ऊपर से रिपोर्ट Copy करके SMS करें या सीधे आपातकालीन नंबर (<b>112 / 108</b>) पर कॉल करें।
+    </div>
+  </section>
+
+  <!-- 7. COMMUNITY REPORT SYSTEM (PHOTO + GPS + TELEGRAM VERIFICATION) -->
+  <section class="section" id="report">
+    <h2>7. Community Report System (फोटो + GPS + Telegram)</h2>
+    <p class="sub">ट्रेकर्स रास्ते की ताज़ा स्थिति, जंगली जानवर, आग, पानी या सुविधा की जानकारी फोटो और GPS लोकेशन के साथ भेज सकते हैं। रिपोर्ट सबमिट होते ही Admin के Telegram पर जाएगी और जाँच (Verification) के बाद मैप पर अपडेट होगी।</p>
+
+    <label for="rtype">रिपोर्ट का प्रकार (Report Category)</label>
+    <select id="rtype">
+      <option value="Trail Condition (रास्ते की स्थिति)">🥾 Trail Condition — रास्ते की स्थिति</option>
+      <option value="Wildlife Sighting (जंगली जानवर)">🐾 Wildlife Sighting — जंगली जानवर दिखाई देना</option>
+      <option value="Forest Fire (जंगल में आग)">🔥 Forest Fire — जंगल में आग</option>
+      <option value="Water Point Update (पानी की स्थिति)">💧 Water Point Update — पानी की स्थिति</option>
+      <option value="Facility Update (सुविधाओं की जानकारी)">🏡 Facility Update — सुविधाओं की जानकारी</option>
+    </select>
+
+    <label for="rreporter">आपका नाम (Reporter Name)</label>
+    <input type="text" id="rreporter" placeholder="अपना नाम लिखें">
+
+    <label for="rdesc">विवरण (Description)</label>
+    <textarea id="rdesc" placeholder="क्या देखा? किस पड़ाव के पास? (जंगली जानवर या आग के पास न जाएं, सुरक्षित दूरी से रिपोर्ट करें)"></textarea>
+
+    <label for="rphoto">फोटो अपलोड करें (Photo Upload — वैकल्पिक)</label>
+    <input type="file" id="rphoto" accept="image/*">
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" onclick="submitCommunityReport()">📤 Submit Report with GPS to Admin</button>
+    </div>
+
+    <div id="reportstatus" class="status" style="margin-top:10px">रिपोर्ट सबमिट करने पर आपकी लाइव GPS लोकेशन और फोटो (यदि चुनी गई है) सीधे Admin के Telegram पर भेजी जाएगी।</div>
+  </section>
+
+  <!-- 8. FUTURE ROADMAP (OFFLINE MAP & TEAM LOCATION) -->
+  <section class="section" id="future">
+    <h2>8. Upcoming Features (अगले चरण का विकास)</h2>
+    <div class="grid">
+      <div class="tile"><span class="ico">🗺️</span><b>Offline Map Download</b><small>अगले चरण में पूरे जसोली–हरियाली कांठा क्षेत्र का ऑफ़लाइन मैप पैक जोड़ा जाएगा ताकि बिना इंटरनेट भी GPS से रास्ता दिखे।</small></div>
+      <div class="tile"><span class="ico">👥</span><b>Live Team Location</b><small>ग्रुप के सदस्यों की लाइव लोकेशन आपस में देखने के लिए सुरक्षित क्लाउड डेटाबेस जोड़ा जाएगा।</small></div>
+      <div class="tile"><span class="ico">🔥</span><b>Sensor Fire & Dept Alerts</b><small>भविष्य में IoT सेंसर आधारित फायर अलर्ट और वन विभाग के आधिकारिक संपर्क जोड़े जाएंगे।</small></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom">
+  <a href="#overview">Home</a>
+  <a href="#mapsection">Map & GPS</a>
+  <a href="#info">9 Cards</a>
+  <a href="#facilities">Facilities</a>
+  <a href="#safety" style="color:#b8322b">SOS</a>
+  <a href="#report">Report</a>
+</nav>
+
+<footer>SMART TREK • Hariyali Kantha, Rudraprayag • Terrain & Satellite Map</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+// Set this to the deployed Worker URL. Telegram credentials stay on the Worker.
+const TELEGRAM_WORKER_URL = "";
+
+// 1. INITIALIZE MAP (Google Terrain Green Hills + Highways + City Labels — Same look as your screenshot!)
+const map = L.map('map').setView([30.285, 79.035], 11);
+
+// Primary Layer: Google Terrain (पहाड़ों की हरियाली, NH-7/107, श्रीनगर, पौड़ी, रुद्रप्रयाग, गोपेश्वर, जोशीमठ सहित)
+const googleTerrain = L.tileLayer('https://mt1.google.com/vt/lyrs=p&hl=hi&x={x}&y={y}&z={z}', {
+  maxZoom: 19,
+  attribution: 'Map data &copy; Google Terrain'
+});
+
+// Secondary Layer: Google Hybrid (Satellite + Roads & Hindi/English Labels)
+const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&hl=hi&x={x}&y={y}&z={z}', {
+  maxZoom: 20,
+  attribution: 'Map data &copy; Google Hybrid'
+});
+
+// Third Layer: Clean Voyager Map (Backup without 403 error)
+const cleanVoyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  maxZoom: 19,
+  subdomains: 'abcd',
+  attribution: '&copy; OpenStreetMap &copy; CARTO'
+});
+
+// Automatic Fallback if Google tiles ever fail on a restricted network
+let fallbackTriggered = false;
+googleTerrain.on('tileerror', function() {
+  if (!fallbackTriggered) {
+    fallbackTriggered = true;
+    map.removeLayer(googleTerrain);
+    cleanVoyager.addTo(map);
+  }
+});
+
+googleTerrain.addTo(map);
+
+L.control.layers(
+  {
+    "⛰️ Terrain Map (पहाड़ी व्यू)": googleTerrain,
+    "🛰️ Satellite + Labels": googleHybrid,
+    "🗺️ Clean Road Map": cleanVoyager
+  },
+  null,
+  { position: 'topright' }
+).addTo(map);
+
+// 2. LOCATIONS & FACILITIES DATA (जसोली, कोदिमा, बांसो, पंचरंग्या पानी, कनखल्या और हरियाली कांठा)
+const trekPlaces = [
+  {
+    id: "jasoli",
+    shortLabel: "📍 जसोली गाँव",
+    pinClass: "night-pin",
+    stageTag: "Start & धर्मशाला",
+    name: "1. जसोली (Jasoli — Starting Point & धर्मशाला)",
+    coords: [30.263671, 79.063806],
+    category: "route",
+    info: "ट्रेक का शुरुआती गाँव। यहाँ मंदिर परिसर में धर्मशालाओं की जानकारी मिलती है।"
+  },
+  {
+    id: "kodima",
+    shortLabel: "🚩 कोदिमा पड़ाव",
+    pinClass: "",
+    stageTag: "पहला पड़ाव",
+    name: "2. कोदिमा (Kodima — पहला पड़ाव)",
+    coords: [30.238300, 79.044300],
+    category: "route",
+    info: "यात्रा का पहला पड़ाव। यहाँ देव डोली का अल्प विश्राम होता है।"
+  },
+  {
+    id: "banso",
+    shortLabel: "🏡 बांसो (Night Stay)",
+    pinClass: "night-pin",
+    stageTag: "रात्रि विश्राम (10–2 बजे)",
+    name: "3. बांसो (Banso / Baanso — रात्रि का प्रमुख पड़ाव)",
+    coords: [30.282000, 79.035000],
+    category: "stay",
+    info: "रात्रि का प्रमुख पड़ाव (Night Stay) — यात्रा में यहाँ लगभग रात 10:00 बजे से 2:00 बजे तक विश्राम रहता है। (अनुमानित पिन — सटीक GPS सत्यापन जारी)"
+  },
+  {
+    id: "panchrangya",
+    shortLabel: "💧 पंचरंग्या पानी",
+    pinClass: "water-pin",
+    stageTag: "जल स्रोत व पड़ाव",
+    name: "4. पंचरंग्या पानी (Panchrangya Paani — जल स्रोत व पड़ाव)",
+    coords: [30.298000, 79.024000],
+    category: "water",
+    info: "प्राकृतिक पानी का स्रोत और महत्वपूर्ण पड़ाव। (अनुमानित पिन — सटीक GPS सत्यापन जारी)"
+  },
+  {
+    id: "kankhalya",
+    shortLabel: "⛺ कनखल्या पड़ाव",
+    pinClass: "night-pin",
+    stageTag: "अंतिम पड़ाव",
+    name: "5. कनखल्या (Kankhalya — अंतिम प्रमुख पड़ाव)",
+    coords: [30.314000, 79.015000],
+    category: "stay",
+    info: "हरियाली कांठा मंदिर पहुँचने से पहले का अंतिम प्रमुख पड़ाव। (अनुमानित पिन — सटीक GPS सत्यापन जारी)"
+  },
+  {
+    id: "kantha",
+    shortLabel: "🛕 हरियाली कांठा मंदिर",
+    pinClass: "temple-pin",
+    stageTag: "मुख्य मंदिर (गंतव्य)",
+    name: "6. जय माँ हरियाली कांठा मंदिर (Destination)",
+    coords: [30.330000, 79.006800],
+    category: "route",
+    info: "मुख्य गंतव्य मंदिर क्षेत्र (संदर्भ पिन — सटीक GPX ट्रैक से मिलान जारी)।"
+  },
+  {
+    id: "jasoli_water",
+    shortLabel: "💧 जसोली जल स्रोत",
+    pinClass: "water-pin",
+    stageTag: "Water (~50–150m)",
+    name: "जसोली जल स्रोत (Water Point)",
+    coords: [30.263850, 79.063950],
+    category: "water",
+    info: "पीने का पानी उपलब्ध (जसोली धर्मशाला से ~50–150 मीटर दूरी पर)।"
+  },
+  {
+    id: "jasoli_med",
+    shortLabel: "🩺 पार्किंग / मेडिकल",
+    pinClass: "",
+    stageTag: "Roadhead (~200m)",
+    name: "जसोली पार्किंग व मेडिकल पहुँच (Parking / Medical)",
+    coords: [30.264200, 79.064500],
+    category: "medical",
+    info: "वाहन पार्किंग व सड़क मार्ग से प्राथमिक चिकित्सा / 108 एम्बुलेंस पहुँच (Night Stay से ~150–300m)।"
+  }
+];
+
+let markerLayerGroup = L.layerGroup().addTo(map);
+let allMarkers = [];
+let markerById = {};
+
+function createPillIcon(label, extraClass) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="trek-pin ${extraClass || ''}">${label}</div>`,
+    iconSize: null,
+    iconAnchor: [55, 14]
+  });
+}
+
+function renderMarkers(filterCat = 'all') {
+  markerLayerGroup.clearLayers();
+  allMarkers = [];
+  markerById = {};
+  trekPlaces.forEach(p => {
+    if (filterCat === 'all' || p.category === filterCat) {
+      const m = L.marker(p.coords, { icon: createPillIcon(p.shortLabel, p.pinClass) }).addTo(markerLayerGroup);
+      m.bindPopup(
+        `<b>${p.name}</b><br><span style="font-size:12px">${p.info}</span><br>` +
+        `<small style="color:#5c6e65">GPS: ${p.coords[0].toFixed(5)}, ${p.coords[1].toFixed(5)}</small>`
+      );
+      allMarkers.push(m);
+      markerById[p.id] = m;
+    }
+  });
+}
+renderMarkers('all');
+
+// Render Google-style Place Cards Strip below Map
+function renderPlaceCards() {
+  const strip = document.getElementById('placeCardsStrip');
+  const mainStops = trekPlaces.slice(0, 6);
+  strip.innerHTML = mainStops.map(p => `
+    <div class="place-card" id="pcard-${p.id}" onclick="selectPlaceCard('${p.id}')">
+      <div class="pc-top"><span>${p.stageTag}</span><span>📍 मैप</span></div>
+      <b>${p.shortLabel}</b>
+      <small>${p.info.slice(0, 68)}...</small>
+    </div>
+  `).join('');
+}
+renderPlaceCards();
+
+function selectPlaceCard(id) {
+  document.querySelectorAll('.place-card').forEach(el => el.classList.remove('active-pin'));
+  const card = document.getElementById('pcard-' + id);
+  if (card) card.classList.add('active-pin');
+
+  const place = trekPlaces.find(p => p.id === id);
+  if (!place) return;
+  if (!markerById[id]) {
+    filterMarkers('all', document.querySelector('#mapFilters .chip'));
+  }
+  map.setView(place.coords, 14);
+  if (markerById[id]) markerById[id].openPopup();
+}
+
+function filterMarkers(cat, btnEl) {
+  document.querySelectorAll('#mapFilters .chip').forEach(c => c.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderMarkers(cat);
+  setMapStatus(`मैप फ़िल्टर सक्रिय: ${cat.toUpperCase()} (${allMarkers.length} स्थान दिखाए जा रहे हैं)।`);
+}
+
+function fitAllRoute() {
+  const bounds = L.latLngBounds(trekPlaces.map(p => p.coords));
+  map.fitBounds(bounds.pad(0.18));
+}
+fitAllRoute();
+
+function viewRegionalContext() {
+  // श्रीनगर, पौड़ी, रुद्रप्रयाग, गोपेश्वर, जोशीमठ सहित पूरा गढ़वाल क्षेत्रीय व्यू
+  map.setView([30.28, 79.12], 10);
+  setMapStatus("क्षेत्रीय व्यू: श्रीनगर, पौड़ी, रुद्रप्रयाग, जसोली, हरियाली कांठा, गोपेश्वर व जोशीमठ मार्ग।");
+}
+
+function focusLocation(lat, lon, label) {
+  document.getElementById('mapsection').scrollIntoView({ behavior: 'smooth' });
+  map.setView([lat, lon], 16);
+  L.popup().setLatLng([lat, lon]).setContent(`<b>${label}</b><br>GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)}`).openOn(map);
+}
+
+// ----------------------------------------------------------------------------
+// FUTURE GPX / VERIFIED TRAIL POLYLINE PLACEHOLDER:
+// जब आपके पास जसोली से हरियाली कांठा की असली GPS रिकॉर्डिंग या GPX पॉइंट्स आ जाएं,
+// तो नीचे दिए गए array में [lat, lon] डालकर uncomment करें:
+//
+// const verifiedTrailCoords = [
+//   [30.263671, 79.063806], // जसोली
+//   // ... बीच के असली GPS पॉइंट्स ...
+//   [30.330000, 79.006800]  // हरियाली कांठा
+// ];
+// L.polyline(verifiedTrailCoords, { color: '#1e7656', weight: 5 }).addTo(map);
+// ----------------------------------------------------------------------------
+
+// 3. LIVE GPS TRACKING (MOVING MARKER + ACCURACY CIRCLE)
+let myMarker = null;
+let myAccuracyCircle = null;
+let gpsWatchId = null;
+let lastKnownCoords = null;
+
+const liveIcon = L.divIcon({
+  className: 'custom-gps-icon',
+  html: '<div class="pulse-gps"></div>',
+  iconSize: [16, 16],
+  iconAnchor: [8, 8]
+});
+
+function setMapStatus(msg) {
+  document.getElementById('mapstatus').textContent = msg;
+}
+
+function updateMyMarker(position) {
+  const lat = position.coords.latitude;
+  const lon = position.coords.longitude;
+  const acc = Math.round(position.coords.accuracy);
+  lastKnownCoords = [lat, lon];
+
+  if (!myMarker) {
+    myMarker = L.marker([lat, lon], { icon: liveIcon }).addTo(map);
+    myAccuracyCircle = L.circle([lat, lon], {
+      radius: acc,
+      color: '#1a73e8',
+      fillColor: '#1a73e8',
+      fillOpacity: 0.12,
+      weight: 1
+    }).addTo(map);
+    map.setView([lat, lon], 15);
+  } else {
+    myMarker.setLatLng([lat, lon]);
+    myAccuracyCircle.setLatLng([lat, lon]).setRadius(acc);
+  }
+
+  myMarker.bindPopup(`<b>📍 आपकी लाइव लोकेशन</b><br>Lat: ${lat.toFixed(6)}<br>Lon: ${lon.toFixed(6)}<br>Accuracy: ~${acc} m`);
+  setMapStatus(`✅ Live GPS चालू है | आपकी लोकेशन: ${lat.toFixed(5)}, ${lon.toFixed(5)} (Accuracy: ~${acc} मीटर)`);
+}
+
+function gpsError(err) {
+  const msgs = {
+    1: "Location permission अस्वीकार की गई। कृपया ब्राउज़र/फोन सेटिंग में Location Allow करें।",
+    2: "अभी GPS सिग्नल उपलब्ध नहीं है। खुले आसमान के नीचे प्रयास करें।",
+    3: "GPS लोकेशन लेने में समय अधिक लगा। पुनः प्रयास करें।"
+  };
+  setMapStatus("⚠️ " + (msgs[err.code] || "GPS त्रुटि: सुनिश्चित करें कि वेबसाइट HTTPS पर खुली है।"));
+}
+
+function startMyLocation() {
+  if (!navigator.geolocation) {
+    setMapStatus("यह ब्राउज़र GPS सपोर्ट नहीं करता।");
+    return;
+  }
+  if (gpsWatchId !== null) {
+    setMapStatus("Live GPS पहले से चालू है।");
+    return;
+  }
+  setMapStatus("⏳ GPS अनुमति मांगी जा रही है और आपकी लोकेशन ट्रैक हो रही है...");
+  gpsWatchId = navigator.geolocation.watchPosition(updateMyMarker, gpsError, {
+    enableHighAccuracy: true,
+    maximumAge: 3000,
+    timeout: 20000
+  });
+}
+
+function stopMyLocation() {
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    setMapStatus("⏹ Live GPS ट्रैकिंग रोक दी गई है।");
+  }
+}
+
+function centerOnMe() {
+  if (lastKnownCoords) {
+    map.setView(lastKnownCoords, 16);
+    if (myMarker) myMarker.openPopup();
+  } else {
+    startMyLocation();
+  }
+}
+
+// 4. EXPLORE & SAFETY 9 CARDS INTERACTIVE DETAILS
+const cardDetailsData = {
+  forest: {
+    title: "🌲 Forest Department (वन विभाग जानकारी)",
+    html: `<p><b>वन प्रभाग:</b> रुद्रप्रयाग वन प्रभाग (Rudraprayag Forest Division) — हरियाली कांठा रेंज क्षेत्र।</p>
+           <ul>
+             <li><b>वन चौकी / रेंज कार्यालय:</b> जसोली–हरियाली कांठा वन क्षेत्र (अधिकृत अधिकारी व रेंज ऑफिस नंबर सत्यापन के बाद यहाँ अपडेट किया जाएगा)।</li>
+             <li><b>आपातकालीन वन एवं आपदा हेल्पलाइन:</b> 112 (राज्य आपातकालीन सेवा) / 108 (एम्बुलेंस)।</li>
+           </ul>`
+  },
+  wildlife: {
+    title: "🐾 Wildlife Information (क्षेत्र के प्रमुख वन्यजीव व सुरक्षा)",
+    html: `<p>हरियाली कांठा के घने बांज, बुरांश और देवदार के जंगलों में निम्नलिखित वन्यजीव पाए जाते हैं:</p>
+           <ul>
+             <li><b>हिमालयी काला भालू (Himalayan Black Bear)</b></li>
+             <li><b>गुलदार / तेंदुआ (Common Leopard)</b></li>
+             <li><b>काकड़ (Barking Deer) एवं घुरल (Himalayan Goral)</b></li>
+             <li><b>मोनाल (Himalayan Monal) एवं जंगली सुअर</b></li>
+           </ul>
+           <p><b>सुरक्षा नियम:</b> हमेशा समूह में चलें, सूर्योदय से पहले या अंधेरे में अकेले जंगल में न जाएं, और वन्यजीव दिखने पर शांत रहकर सुरक्षित दूरी बनाएं।</p>`
+  },
+  stay: {
+    title: "🏡 Night Stay पड़ाव (यात्रा के प्रमुख विश्राम स्थल)",
+    html: `<p>जसोली से हरियाली कांठा यात्रा मार्ग पर प्रमुख पड़ाव और रात्रि विश्राम स्थल:</p>
+           <ul>
+             <li><b>1. जसोली (Jasoli):</b> ट्रेक का शुरुआती गाँव। यहाँ मंदिर परिसर में धर्मशालाओं की जानकारी और ठहरने की व्यवस्था मिलती है।</li>
+             <li><b>2. कोदिमा (Kodima):</b> यात्रा का पहला पड़ाव। यहाँ देव डोली का अल्प विश्राम होता है।</li>
+             <li><b>3. बांसो (Banso / Baanso):</b> रात्रि का प्रमुख पड़ाव। यात्रा में यहाँ लगभग <b>रात 10:00 बजे से 2:00 बजे तक</b> विश्राम रहता है।</li>
+             <li><b>4. पंचरंग्या पानी (Panchrangya Paani):</b> प्राकृतिक जल स्रोत और महत्वपूर्ण विश्राम पड़ाव।</li>
+             <li><b>5. कनखल्या (Kankhalya):</b> हरियाली कांठा मंदिर पहुँचने से पहले का अंतिम प्रमुख पड़ाव।</li>
+           </ul>`
+  },
+  water: {
+    title: "💧 Water & Facilities (पानी, Night Stay से दूरी व सुविधाएँ)",
+    html: `<ul>
+             <li><b>💧 पानी (Water):</b> जसोली मंदिर व गाँव स्रोत (जसोली धर्मशाला से <b>~50–150 मीटर</b> दूरी पर) तथा ऊपरी मार्ग पर <b>पंचरंग्या पानी</b> प्राकृतिक जल स्रोत।</li>
+             <li><b>🩺 मेडिकल सुविधा:</b> जसोली रोडहेड / अगस्त्यमुनि स्वास्थ्य केंद्र (Night Stay से <b>~200–400 मीटर</b> सड़क संपर्क पर, 108 एम्बुलेंस उपलब्ध)।</li>
+             <li><b>🅿️ पार्किंग:</b> जसोली Roadhead पर वाहन पार्किंग (Night Stay से <b>~150–300 मीटर</b> पैदल दूरी पर)।</li>
+             <li><b>🚻 शौचालय:</b> जसोली मंदिर परिसर व धर्मशाला क्षेत्र में (Night Stay से <b>~20–50 मीटर</b>)।</li>
+           </ul>`
+  },
+  weather: {
+    title: "🌦️ Weather (मौसम एवं तापमान की जानकारी)",
+    html: `<p><b>ऊँचाई और मौसम:</b> हरियाली कांठा क्षेत्र ऊँचाई पर स्थित होने के कारण यहाँ तापमान मैदानी इलाकों से काफी कम रहता है।</p>
+           <ul>
+             <li>दोपहर बाद अचानक घना कोहरा, ठंडी हवा या बारिश हो सकती है।</li>
+             <li>सर्दियों (नवंबर–फरवरी) में तापमान शून्य के आसपास जा सकता है। रेनकोट, गर्म जैकेट, दस्ताने और टॉर्च साथ रखें।</li>
+           </ul>`
+  },
+  team: {
+    title: "👥 Team Location (टीम लोकेशन — आगामी चरण)",
+    html: `<p>इस सुविधा में ट्रेक ग्रुप के सभी सदस्य अपने मोबाइल से एक-दूसरे की लाइव लोकेशन मैप पर देख सकेंगे। इसे अगले चरण में सुरक्षित क्लाउड डेटाबेस के साथ जोड़ा जाएगा।</p>`
+  },
+  offline: {
+    title: "🗺️ Offline Maps (ऑफ़लाइन मैप — आगामी चरण)",
+    html: `<p>बिना मोबाइल इंटरनेट वाले क्षेत्रों के लिए अगले चरण में पूरे जसोली–हरियाली कांठा रूट का डाउनलोड करने योग्य ऑफ़लाइन मैप पैक जोड़ा जाएगा।</p>`
+  },
+  restricted: {
+    title: "🚧 Restricted Areas (प्रतिबंधित व संवेदनशील क्षेत्र)",
+    html: `<p>आरक्षित वन क्षेत्र और मंदिर परिसर की पवित्रता व नियमों का पालन करें:</p>
+           <ul>
+             <li>जंगल में आग जलाना, प्लास्टिक फेंकना और वन्यजीवों को परेशान करना सख्त मना है।</li>
+             <li>बिना वन विभाग की अनुमति के संवेदनशील क्षेत्रों में कैंपिंग या ड्रोन उड़ाना प्रतिबंधित है।</li>
+           </ul>`
+  },
+  alerts: {
+    title: "📣 Department Alerts (विभागीय सूचनाएँ व अलर्ट)",
+    html: `<p>भारी वर्षा, भूस्खलन या वनाग्नि (Forest Fire) के समय प्रशासन द्वारा जारी निर्देशों का पालन करें। ट्रेकर्स द्वारा भेजी गई सत्यापित सूचनाएँ भी यहीं अपडेट होंगी।</p>`
+  }
+};
+
+function showCardDetail(key, cardEl) {
+  document.querySelectorAll('#info .tile').forEach(t => t.classList.remove('active-card'));
+  if (cardEl) cardEl.classList.add('active-card');
+
+  const data = cardDetailsData[key];
+  const box = document.getElementById('cardDetailBox');
+  document.getElementById('cdTitle').textContent = data.title;
+  document.getElementById('cdBody').innerHTML = data.html;
+  box.classList.add('show');
+}
+
+// 5. TELEGRAM WORKER CLIENT (TEXT + MAP PIN + OPTIONAL PHOTO)
+async function sendToWorker(path, payload, photoFile = null) {ss
+  let workerOrigin;
+  try {
+    const workerUrl = new URL(https://autumn-meadow-ae2a.sakshamkumedi391.workers.dev/);
+    if (workerUrl.protocol !== "https:" || workerUrl.origin !== TELEGRAM_WORKER_URL.replace(/\/+$/, "")) {
+      throw new Error("Invalid Worker URL");
+    }
+    workerOrigin = workerUrl.origin;
+  } catch {
+    return {
+      ok: false,
+      msg: "⚠️ SOS सेवा अभी कॉन्फ़िगर नहीं है। वेबसाइट में तैनात Cloudflare Worker URL सेट करें।"
+    };
+  }
+  try {
+    let body;
+    const headers = {};
+    if (photoFile) {
+      body = new FormData();
+      body.append("data", JSON.stringify(payload));
+      body.append("photo", photoFile);
+    } else {
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify(payload);
+    }
+
+    const response = await fetch(`${workerOrigin}${path}`, {
+      method: "POST",
+      headers,
+      body
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "Cloudflare Worker request failed");
+    }
+    const pinStatus = result.locationPinSent === false ? " (टेक्स्ट अलर्ट भेजा गया; Telegram लोकेशन पिन नहीं भेजा जा सका)" : "";
+    return { ok: true, msg: `✅ Telegram पर Admin को अलर्ट भेज दिया गया है!${pinStatus}` };
+  } catch (error) {
+    return {
+      ok: false,
+      msg: "❌ Telegram पर भेजने में समस्या आई: " + (error.message || "नेटवर्क त्रुटि")
+    };
+  }
+}
+
+// 6. SOS EMERGENCY SYSTEM (बटन दबाने पर ही RED होगा और Telegram पर भेजेगा)
+let selectedSOS = "";
+let lastSOSCoords = null;
+let lastReport = "";
+
+function getCurrentGPSOnce() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) {
+      resolve({ coords: lastKnownCoords, accuracy: null });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const c = [pos.coords.latitude, pos.coords.longitude];
+        lastKnownCoords = c;
+        resolve({ coords: c, accuracy: Math.round(pos.coords.accuracy) });
+      },
+      () => {
+        resolve({ coords: lastKnownCoords, accuracy: null });
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 }
+    );
+  });
+}
+
+async function triggerSOS(kind, btnEl) {
+  document.querySelectorAll('#sosButtonsGrid .sos-choice').forEach(b => b.classList.remove('selected-sos'));
+  if (btnEl) btnEl.classList.add('selected-sos');
+
+  selectedSOS = kind;
+  const box = document.getElementById('sosstatus');
+  const name = (document.getElementById('sosName').value || '').trim();
+  const details = (document.getElementById('sosdetails').value || '').trim();
+
+  box.textContent = `⏳ "${kind}" चुना गया है। GPS लोकेशन ली जा रही है और Telegram पर भेजा जा रहा है...`;
+
+  const { coords, accuracy } = await getCurrentGPSOnce();
+  lastSOSCoords = coords;
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('hi-IN');
+  const timeStr = now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const mapLink = coords ? `https://maps.google.com/?q=${coords[0]},${coords[1]}` : "GPS उपलब्ध नहीं";
+
+  lastReport =
+    `🚨 SMART TREK — SOS EMERGENCY ALERT 🚨
+` +
+    `• Emergency Type: ${kind}
+` +
+    `• Date: ${dateStr}
+` +
+    `• Time: ${timeStr}
+` +
+    `• Trek Route: जसोली → कोदिमा → बांसो → पंचरंग्या पानी → कनखल्या → हरियाली कांठा
+` +
+    `• GPS Coordinates: ${coords ? coords[0].toFixed(6) + ", " + coords[1].toFixed(6) : "Not Available"}
+` +
+    (accuracy ? `• GPS Accuracy: ~${accuracy} m
+` : "") +
+    `• Google Maps Link: ${mapLink}
+` +
+    `• Person / Contact: ${name || "Not provided"}
+` +
+    `• Details: ${details || "Not provided"}`;
+
+  const tgResult = await sendToWorker("/api/sos", {
+    type: kind,
+    date: dateStr,
+    time: timeStr,
+    name,
+    details,
+    coords: coords ? { lat: coords[0], lng: coords[1], accuracy } : null
+  });
+
+  box.textContent = `${tgResult.msg}
+
+${lastReport}`;
+}
+
+function resendSelectedSOS() {
+  const activeBtn = document.querySelector('#sosButtonsGrid .sos-choice.selected-sos');
+  if (!selectedSOS) {
+    alert("कृपया पहले ऊपर से किसी एक Emergency बटन को चुनें।");
+    return;
+  }
+  triggerSOS(selectedSOS, activeBtn);
+}
+
+function openSOSMap() {
+  const c = lastSOSCoords || lastKnownCoords;
+  if (!c) {
+    alert("पहले SOS बटन दबाएं या Start Live GPS चालू करें।");
+    return;
+  }
+  window.open(`https://www.google.com/maps?q=${c[0]},${c[1]}`, '_blank', 'noopener');
+}
+
+function copyReport() {
+  if (!lastReport) {
+    alert("पहले ऊपर से किसी SOS बटन को दबाकर रिपोर्ट तैयार करें।");
+    return;
+  }
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(lastReport).then(() => alert("SOS रिपोर्ट Copy हो गई है!"));
+  } else {
+    alert(lastReport);
+  }
+}
+
+// 7. COMMUNITY REPORT SYSTEM (PHOTO + GPS + TELEGRAM)
+async function submitCommunityReport() {
+  const category = document.getElementById('rtype').value;
+  const reporter = (document.getElementById('rreporter').value || '').trim();
+  const desc = (document.getElementById('rdesc').value || '').trim();
+  const photoInput = document.getElementById('rphoto');
+  const photoFile = photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
+  const statusBox = document.getElementById('reportstatus');
+
+  if (!desc) {
+    statusBox.textContent = "⚠️ कृपया रिपोर्ट का विवरण (Description) लिखें।";
+    return;
+  }
+
+  statusBox.textContent = "⏳ GPS लोकेशन ली जा रही है और रिपोर्ट Admin के Telegram पर भेजी जा रही है...";
+
+  const { coords, accuracy } = await getCurrentGPSOnce();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('hi-IN');
+  const timeStr = now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const mapLink = coords ? `https://maps.google.com/?q=${coords[0]},${coords[1]}` : "GPS उपलब्ध नहीं";
+
+  const reportMsg =
+    `📢 SMART TREK — NEW COMMUNITY REPORT (Verification Required)
+` +
+    `• Category: ${category}
+` +
+    `• Date: ${dateStr}
+` +
+    `• Time: ${timeStr}
+` +
+    `• Reporter: ${reporter || "Anonymous Trekker"}
+` +
+    `• GPS: ${coords ? coords[0].toFixed(6) + ", " + coords[1].toFixed(6) : "Not Available"}
+` +
+    (accuracy ? `• Accuracy: ~${accuracy} m
+` : "") +
+    `• Map Link: ${mapLink}
+` +
+    `• Photo Attached: ${photoFile ? "Yes (" + photoFile.name + ")" : "No"}
+` +
+    `• Description: ${desc}
+
+` +
+    `👉 Admin Note: कृपया जांच के बाद इसे Verified करके मैप पर अपडेट करें।`;
+
+  const drafts = JSON.parse(localStorage.getItem('smartTrekReports') || '[]');
+  drafts.push({ category, reporter, desc, coords, time: `${dateStr} ${timeStr}` });
+  localStorage.setItem('smartTrekReports', JSON.stringify(drafts));
+
+  const tgResult = await sendToWorker("/api/report", {
+    category,
+    date: dateStr,
+    time: timeStr,
+    reporter,
+    description: desc,
+    coords: coords ? { lat: coords[0], lng: coords[1], accuracy } : null
+  }, photoFile);
+  statusBox.textContent = `${tgResult.msg}
+
+${reportMsg}`;
+
+  if (tgResult.ok) {
+    document.getElementById('rdesc').value = "";
+    photoInput.value = "";
+  }
+}
+</script>
+</body>
+</html>
